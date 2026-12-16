@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="hy" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanHub - Կապ Ադմինների հետ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31102f 100%);
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            background: linear-gradient(45deg, #ff9900, #ff5e00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #a78bfa;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 153, 0, 0.5);
+        }
+
+        .btn-chat {
+            background: linear-gradient(135deg, #ff9900 0%, #ff5e00 100%);
+            border: none;
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(255, 153, 0, 0.3);
+        }
+
+        .btn-chat:hover {
+            box-shadow: 0 15px 30px rgba(255, 153, 0, 0.5);
+        }
+
+        .admin-section {
+            margin-top: 35px;
+            text-align: left;
+        }
+
+        .admin-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .admin-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            border-left: 4px solid #ff9900;
+        }
+
+        .admin-name {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .admin-role {
+            font-size: 0.85rem;
+            color: #a78bfa;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>PlanHub</h1>
+        <p>Կապի և ադմինիստրացիայի պաշտոնական հարթակ</p>
+    </div>
+
+    <div class="btn-group">
+        <a href="https://t.me/+h2oJZJ8XNI04YTc5" target="_blank" class="btn btn-chat">
+            <span>Միանալ Չատին (Telegram)</span>
+        </a>
+    </div>
+
+    <div class="admin-section">
+        <span class="admin-title">Ադմիններ</span>
+        <div class="admin-card">
+            <div class="admin-name">Կատու</div>
+            <div class="admin-role"><a href="https://t.me/swagturbo" style="color: #ff9900; text-decoration: none;">@swagturbo</a></div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
