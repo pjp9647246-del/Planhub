@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="hy" class="dark"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanHub · Պաշտոնական էջ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Armenian -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Armenian:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Armenian"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        planorange: '#ff9900',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ձմեռային գիշերային հետնապատկեր և ձյան անիմացիա */
+        body {
+            background: radial-gradient(circle at 50% 0%, #172542 0%, #0b1120 45%, #060913 100%);
+        }
+
+        .snow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            background: #ffffff;
+            border-radius: 9999px;
+            opacity: 0.7;
+            filter: blur(0.4px);
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) translateX(0px);
+                opacity: 0;
+            }
+            10% {
+                opacity: var(--snow-opacity, 0.7);
+            }
+            90% {
+                opacity: var(--snow-opacity, 0.7);
+            }
+            100% {
+                transform: translateY(105vh) translateX(var(--snow-drift, 25px));
+                opacity: 0;
+            }
+        }
+
+        /* Glassmorphism քարտի փայլ */
+        .hub-card {
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow:
+                0 25px 60px -15px rgba(0, 0, 0, 0.75),
+                0 0 0 1px rgba(255, 255, 255, 0.08),
+                0 0 40px rgba(255, 153, 0, 0.08);
+        }
+
+        /* Չատի կոճակի փայլի անցում */
+        .btn-shine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255, 255, 255, 0.35),
+                transparent
+            );
+            transform: skewX(-20deg);
+            transition: left 0.75s ease;
+        }
+
+        .btn-shine:hover::before {
+            left: 160%;
+        }
+
+        /* Ադմինի քարտի hover էֆեկտ */
+        .admin-card:hover {
+            box-shadow: 0 12px 30px -10px rgba(255, 153, 0, 0.25);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Noto Sans Armenian", "Inter", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.-inset-0\.5{inset:-0.125rem}.inset-0{inset:0px}.-left-20{left:-5rem}.-right-24{right:-6rem}.-top-24{top:-6rem}.bottom-0{bottom:0px}.bottom-6{bottom:1.5rem}.left-1\/2{left:50%}.top-1\/3{top:33.333333%}.-z-10{z-index:-10}.z-10{z-index:10}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-6{margin-top:1.5rem;margin-bottom:1.5rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-7{margin-bottom:1.75rem}.ml-0\.5{margin-left:0.125rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-8{margin-top:2rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.aspect-\[16\/10\]{aspect-ratio:16/10}.h-11{height:2.75rem}.h-12{height:3rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-\[260px\]{height:260px}.h-\[320px\]{height:320px}.h-full{height:100%}.h-px{height:1px}.min-h-screen{min-height:100vh}.w-11{width:2.75rem}.w-12{width:3rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-\[260px\]{width:260px}.w-\[320px\]{width:320px}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-hidden{overflow-x:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-\[\#ff9900\]\/30{border-color:rgb(255 153 0 / 0.3)}.border-\[\#ff9900\]\/40{border-color:rgb(255 153 0 / 0.4)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.bg-\[\#ff9900\]{--tw-bg-opacity:1;background-color:rgb(255 153 0 / var(--tw-bg-opacity, 1))}.bg-\[\#ff9900\]\/15{background-color:rgb(255 153 0 / 0.15)}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-sky-500\/10{background-color:rgb(14 165 233 / 0.1)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950\/10{background-color:rgb(2 6 23 / 0.1)}.bg-slate-950\/15{background-color:rgb(2 6 23 / 0.15)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-t{background-image:linear-gradient(to top, var(--tw-gradient-stops))}.from-\[\#ff8800\]{--tw-gradient-from:#ff8800 var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 136 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#ff9900\]{--tw-gradient-from:#ff9900 var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 153 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#ff9900\]\/25{--tw-gradient-from:rgb(255 153 0 / 0.25) var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 153 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-950\/60{--tw-gradient-from:rgb(2 6 23 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(2 6 23 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-transparent{--tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-\[\#ff9900\]{--tw-gradient-to:rgb(255 153 0 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #ff9900 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-\[\#ff9900\]\/40{--tw-gradient-to:rgb(255 153 0 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(255 153 0 / 0.4) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-amber-300{--tw-gradient-to:rgb(252 211 77 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fcd34d var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-transparent{--tw-gradient-to:rgb(0 0 0 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), transparent var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-\[\#ff6600\]{--tw-gradient-to:#ff6600 var(--tw-gradient-to-position)}.to-\[\#ffb703\]{--tw-gradient-to:#ffb703 var(--tw-gradient-to-position)}.to-amber-500\/10{--tw-gradient-to:rgb(245 158 11 / 0.1) var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.to-white\/15{--tw-gradient-to:rgb(255 255 255 / 0.15) var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.object-center{object-position:center}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-widest{letter-spacing:0.1em}.text-\[\#ff9900\]{--tw-text-opacity:1;color:rgb(255 153 0 / var(--tw-text-opacity, 1))}.text-\[\#ffb703\]{--tw-text-opacity:1;color:rgb(255 183 3 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-300\/90{color:rgb(252 211 77 / 0.9)}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-300\/90{color:rgb(203 213 225 / 0.9)}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-900\/75{color:rgb(15 23 42 / 0.75)}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-40{opacity:0.4}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-orange-500\/30{--tw-shadow-color:rgb(249 115 22 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.blur{--tw-blur:blur(8px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[100px\]{--tw-blur:blur(100px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[110px\]{--tw-blur:blur(110px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.selection\:bg-\[\#ff9900\] *::selection{--tw-bg-opacity:1;background-color:rgb(255 153 0 / var(--tw-bg-opacity, 1))}.selection\:text-slate-950 *::selection{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.selection\:bg-\[\#ff9900\]::selection{--tw-bg-opacity:1;background-color:rgb(255 153 0 / var(--tw-bg-opacity, 1))}.selection\:text-slate-950::selection{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:-translate-y-1:hover{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-\[\#ff9900\]\/40:hover{border-color:rgb(255 153 0 / 0.4)}.hover\:border-\[\#ff9900\]\/50:hover{border-color:rgb(255 153 0 / 0.5)}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:shadow-orange-500\/50:hover{--tw-shadow-color:rgb(249 115 22 / 0.5);--tw-shadow:var(--tw-shadow-colored)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:translate-x-0\.5{--tw-translate-x:0.125rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-\[1\.03\]{--tw-scale-x:1.03;--tw-scale-y:1.03;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:bg-\[\#ff9900\]\/20{background-color:rgb(255 153 0 / 0.2)}.group:hover .group-hover\:bg-slate-950\/20{background-color:rgb(2 6 23 / 0.2)}.group:hover .group-hover\:text-\[\#ff9900\]{--tw-text-opacity:1;color:rgb(255 153 0 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:opacity-70{opacity:0.7}@media (min-width: 640px){.sm\:h-\[380px\]{height:380px}.sm\:h-\[500px\]{height:500px}.sm\:w-\[380px\]{width:380px}.sm\:w-\[500px\]{width:500px}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style></head>
+<body class="text-slate-100 min-h-screen relative overflow-x-hidden selection:bg-[#ff9900] selection:text-slate-950 flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Տաք ոսկեգույն և ձմեռային կապույտ հետնապատկերային լույսեր -->
+    <div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] rounded-full bg-[#ff9900]/15 blur-[110px]"></div>
+        <div class="absolute bottom-0 -left-20 w-[260px] h-[260px] sm:w-[380px] sm:h-[380px] rounded-full bg-amber-500/10 blur-[100px]"></div>
+        <div class="absolute top-1/3 -right-24 w-[260px] h-[260px] sm:w-[380px] sm:h-[380px] rounded-full bg-sky-500/10 blur-[100px]"></div>
+    </div>
+
+    <!-- Ձյան տեղումների շերտ -->
+    <div id="snow-container" class="snow-container" aria-hidden="true"><span class="snowflake" style="width: 2.987733px; height: 2.987733px; left: 49.920103%; animation-duration: 13.83383s; animation-delay: -9.466275s; --snow-drift: 12.862529810966294px; --snow-opacity: 0.63;"></span><span class="snowflake" style="width: 1.692988px; height: 1.692988px; left: 86.654816%; animation-duration: 13.949636s; animation-delay: -7.215988s; --snow-drift: 21.363479022167px; --snow-opacity: 0.44;"></span><span class="snowflake" style="width: 2.960648px; height: 2.960648px; left: 55.157102%; animation-duration: 13.774999s; animation-delay: -3.582679s; --snow-drift: 26.99207544580005px; --snow-opacity: 0.60;"></span><span class="snowflake" style="width: 3.348571px; height: 3.348571px; left: 59.329399%; animation-duration: 8.30085s; animation-delay: -3.028389s; --snow-drift: 13.06016557822204px; --snow-opacity: 0.59;"></span><span class="snowflake" style="width: 3.138168px; height: 3.138168px; left: 43.670455%; animation-duration: 12.691597s; animation-delay: -4.664596s; --snow-drift: -19.884651688966713px; --snow-opacity: 0.42;"></span><span class="snowflake" style="width: 4.696843px; height: 4.696843px; left: 29.529219%; animation-duration: 12.908769s; animation-delay: -0.213872s; --snow-drift: 22.586136978323854px; --snow-opacity: 0.53;"></span><span class="snowflake" style="width: 4.102645px; height: 4.102645px; left: 51.755102%; animation-duration: 13.540407s; animation-delay: -8.630748s; --snow-drift: 0.25041136816181364px; --snow-opacity: 0.47;"></span><span class="snowflake" style="width: 4.495649px; height: 4.495649px; left: 88.355488%; animation-duration: 9.557075s; animation-delay: -9.998645s; --snow-drift: 0.8072374272915783px; --snow-opacity: 0.33;"></span><span class="snowflake" style="width: 3.628459px; height: 3.628459px; left: 68.471523%; animation-duration: 7.226531s; animation-delay: -7.002709s; --snow-drift: -18.626162812027335px; --snow-opacity: 0.34;"></span><span class="snowflake" style="width: 3.908396px; height: 3.908396px; left: 90.453134%; animation-duration: 14.640489s; animation-delay: -2.002186s; --snow-drift: -5.095165808769979px; --snow-opacity: 0.45;"></span><span class="snowflake" style="width: 1.637062px; height: 1.637062px; left: 27.604053%; animation-duration: 12.353472s; animation-delay: -4.201172s; --snow-drift: 2.5905114666225026px; --snow-opacity: 0.46;"></span><span class="snowflake" style="width: 1.992287px; height: 1.992287px; left: 48.676633%; animation-duration: 10.816587s; animation-delay: -8.964834s; --snow-drift: 24.157887986270673px; --snow-opacity: 0.46;"></span><span class="snowflake" style="width: 4.805789px; height: 4.805789px; left: 96.371955%; animation-duration: 10.546355s; animation-delay: -0.4817s; --snow-drift: 11.705041441348909px; --snow-opacity: 0.66;"></span><span class="snowflake" style="width: 3.570038px; height: 3.570038px; left: 35.571469%; animation-duration: 9.710999s; animation-delay: -6.102952s; --snow-drift: 11.779522188866835px; --snow-opacity: 0.38;"></span><span class="snowflake" style="width: 1.580661px; height: 1.580661px; left: 40.679418%; animation-duration: 13.896491s; animation-delay: -3.301307s; --snow-drift: -18.949967824467546px; --snow-opacity: 0.59;"></span><span class="snowflake" style="width: 4.85209px; height: 4.85209px; left: 58.947901%; animation-duration: 14.322107s; animation-delay: -0.612482s; --snow-drift: -24.139285970873075px; --snow-opacity: 0.71;"></span><span class="snowflake" style="width: 3.18117px; height: 3.18117px; left: 92.539517%; animation-duration: 14.050209s; animation-delay: -6.386554s; --snow-drift: -29.851715526551px; --snow-opacity: 0.48;"></span><span class="snowflake" style="width: 4.616255px; height: 4.616255px; left: 78.294543%; animation-duration: 14.995215s; animation-delay: -9.020135s; --snow-drift: 28.679254528453605px; --snow-opacity: 0.62;"></span><span class="snowflake" style="width: 4.46956px; height: 4.46956px; left: 33.479374%; animation-duration: 11.643669s; animation-delay: -7.552344s; --snow-drift: 27.27025929641947px; --snow-opacity: 0.37;"></span><span class="snowflake" style="width: 2.119619px; height: 2.119619px; left: 79.826876%; animation-duration: 9.075254s; animation-delay: -1.93724s; --snow-drift: 19.122222778616887px; --snow-opacity: 0.63;"></span><span class="snowflake" style="width: 3.001397px; height: 3.001397px; left: 64.206776%; animation-duration: 11.388325s; animation-delay: -1.930255s; --snow-drift: -11.910946374710951px; --snow-opacity: 0.39;"></span><span class="snowflake" style="width: 4.924556px; height: 4.924556px; left: 35.756757%; animation-duration: 11.200543s; animation-delay: -8.35713s; --snow-drift: -24.111151152325032px; --snow-opacity: 0.43;"></span><span class="snowflake" style="width: 3.230796px; height: 3.230796px; left: 37.328041%; animation-duration: 9.333227s; animation-delay: -9.761336s; --snow-drift: -4.398607718788314px; --snow-opacity: 0.25;"></span><span class="snowflake" style="width: 3.290412px; height: 3.290412px; left: 40.261235%; animation-duration: 13.055589s; animation-delay: -6.718977s; --snow-drift: 16.197483158443703px; --snow-opacity: 0.59;"></span><span class="snowflake" style="width: 2.374157px; height: 2.374157px; left: 98.13695%; animation-duration: 8.265324s; animation-delay: -4.07178s; --snow-drift: -13.82786150965094px; --snow-opacity: 0.46;"></span><span class="snowflake" style="width: 3.230752px; height: 3.230752px; left: 17.484322%; animation-duration: 7.655303s; animation-delay: -7.53454s; --snow-drift: -0.051163217534588856px; --snow-opacity: 0.60;"></span><span class="snowflake" style="width: 4.786373px; height: 4.786373px; left: 5.887449%; animation-duration: 13.807763s; animation-delay: -8.105234s; --snow-drift: 22.096153415129397px; --snow-opacity: 0.37;"></span><span class="snowflake" style="width: 4.198471px; height: 4.198471px; left: 26.970362%; animation-duration: 9.985341s; animation-delay: -1.295293s; --snow-drift: 28.705176546700336px; --snow-opacity: 0.41;"></span><span class="snowflake" style="width: 3.755806px; height: 3.755806px; left: 17.760466%; animation-duration: 14.320971s; animation-delay: -8.370247s; --snow-drift: 8.170332108212577px; --snow-opacity: 0.53;"></span><span class="snowflake" style="width: 1.805076px; height: 1.805076px; left: 95.780628%; animation-duration: 14.153345s; animation-delay: -2.905371s; --snow-drift: -3.816559274233251px; --snow-opacity: 0.34;"></span><span class="snowflake" style="width: 4.343766px; height: 4.343766px; left: 17.079354%; animation-duration: 9.16453s; animation-delay: -0.431987s; --snow-drift: -2.15800000632004px; --snow-opacity: 0.42;"></span><span class="snowflake" style="width: 1.883613px; height: 1.883613px; left: 56.130696%; animation-duration: 13.700042s; animation-delay: -2.942045s; --snow-drift: 19.116820679194156px; --snow-opacity: 0.67;"></span><span class="snowflake" style="width: 2.451484px; height: 2.451484px; left: 92.005883%; animation-duration: 9.087342s; animation-delay: -0.119888s; --snow-drift: 10.803448524057398px; --snow-opacity: 0.74;"></span><span class="snowflake" style="width: 2.876301px; height: 2.876301px; left: 43.975804%; animation-duration: 8.19924s; animation-delay: -8.746268s; --snow-drift: 22.584204845773467px; --snow-opacity: 0.51;"></span><span class="snowflake" style="width: 4.856591px; height: 4.856591px; left: 41.447127%; animation-duration: 8.033479s; animation-delay: -6.88448s; --snow-drift: -8.130702660222811px; --snow-opacity: 0.61;"></span><span class="snowflake" style="width: 3.203029px; height: 3.203029px; left: 63.698273%; animation-duration: 11.804017s; animation-delay: -4.095292s; --snow-drift: 11.547375452428968px; --snow-opacity: 0.41;"></span><span class="snowflake" style="width: 3.306907px; height: 3.306907px; left: 46.952092%; animation-duration: 8.008822s; animation-delay: -4.921883s; --snow-drift: -3.3834136819453264px; --snow-opacity: 0.69;"></span><span class="snowflake" style="width: 4.863974px; height: 4.863974px; left: 4.634055%; animation-duration: 14.146872s; animation-delay: -0.859084s; --snow-drift: 25.87055076655882px; --snow-opacity: 0.40;"></span><span class="snowflake" style="width: 3.076944px; height: 3.076944px; left: 23.575248%; animation-duration: 7.800527s; animation-delay: -4.617794s; --snow-drift: 11.286337395206449px; --snow-opacity: 0.73;"></span><span class="snowflake" style="width: 4.660844px; height: 4.660844px; left: 10.748298%; animation-duration: 10.070667s; animation-delay: -6.542138s; --snow-drift: 15.358385483027172px; --snow-opacity: 0.66;"></span><span class="snowflake" style="width: 4.977205px; height: 4.977205px; left: 60.332992%; animation-duration: 9.052346s; animation-delay: -9.935623s; --snow-drift: -7.645728346083969px; --snow-opacity: 0.64;"></span><span class="snowflake" style="width: 2.203145px; height: 2.203145px; left: 75.174597%; animation-duration: 8.47715s; animation-delay: -7.557983s; --snow-drift: 22.067817065658414px; --snow-opacity: 0.65;"></span></div>
+
+    <!-- Հիմնական քարտը -->
+    <main class="hub-card relative z-10 w-full max-w-md mx-auto rounded-3xl p-5 sm:p-7 border border-white/10 my-6">
+
+        <!-- Վերնամաս և Լոգո -->
+        <header class="flex flex-col items-center text-center mb-7">
+            <div class="relative w-full mb-5 group">
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-[#ff9900] via-amber-300 to-[#ff6600] rounded-2xl blur opacity-40 group-hover:opacity-70 transition duration-500"></div>
+                <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-slate-900/90 shadow-xl">
+                    <img src="https://placehold.co/800x500/0f172a/ff9900?text=PlanHub" alt="PlanHub Երևան" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" onerror="this.onerror=null; this.src='https://placehold.co/800x500/0f172a/ff9900?text=PlanHub';">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
+                </div>
+            </div>
+
+            <!-- Ապրանքանիշի անվանում -->
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-center justify-center gap-0.5 mb-2">
+                <span class="text-white drop-shadow-sm">Plan</span><span class="bg-[#ff9900] text-slate-950 px-2 py-0.5 rounded-lg ml-0.5 shadow-lg shadow-orange-500/30">hub</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-300/90 font-medium leading-relaxed">
+                Պաշտոնական էջ · Չատ և ադմինների հղումներ
+            </p>
+        </header>
+
+        <!-- Հիմնական Չատի կոճակ -->
+        <section class="mb-7">
+            <a href="https://t.me/+h2oJZJ8XNI04YTc5" target="_blank" rel="noopener noreferrer" class="btn-shine group relative flex items-center justify-between w-full p-4 rounded-2xl bg-gradient-to-r from-[#ff8800] via-[#ff9900] to-[#ffb703] text-slate-950 font-bold shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 transition-all duration-300 transform hover:-translate-y-1 active:scale-[0.98] overflow-hidden">
+                <div class="flex items-center gap-3.5 relative z-10 min-w-0">
+                    <!-- Telegram իկոնա -->
+                    <div class="w-11 h-11 rounded-xl bg-slate-950/15 backdrop-blur-sm flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-slate-950" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-left min-w-0">
+                        <span class="block text-base sm:text-lg leading-tight truncate">Միանալ Չատին (Telegram)</span>
+                        <span class="block text-xs text-slate-900/75 font-semibold mt-0.5 truncate">PlanHub համայնքային խումբ</span>
+                    </div>
+                </div>
+
+                <div class="relative z-10 w-8 h-8 rounded-full bg-slate-950/10 flex items-center justify-center shrink-0 group-hover:bg-slate-950/20 transition-colors ml-2">
+                    <svg class="w-4 h-4 text-slate-950 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </a>
+        </section>
+
+        <!-- Ադմինների բաժին -->
+        <section>
+            <div class="flex items-center gap-3 mb-4 px-1">
+                <div class="h-px flex-1 bg-gradient-to-r from-transparent via-[#ff9900]/40 to-white/15"></div>
+                <h2 class="text-xs font-bold uppercase tracking-widest text-amber-300/90">Ադմիններ</h2>
+                <div class="h-px flex-1 bg-gradient-to-l from-transparent via-[#ff9900]/40 to-white/15"></div>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Ադմինի քարտ՝ Կատու -->
+                <a href="https://t.me/swagturbo" target="_blank" rel="noopener noreferrer" class="admin-card group flex items-center justify-between w-full p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#ff9900]/50 transition-all duration-300 transform hover:-translate-y-0.5 active:scale-[0.98]">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#ff9900]/25 to-amber-500/10 border border-[#ff9900]/40 flex items-center justify-center shrink-0 text-amber-300 shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                        </div>
+
+                        <div class="text-left min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-white text-base group-hover:text-amber-200 transition-colors truncate">Կատու</span>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#ff9900]/15 text-[#ffb703] border border-[#ff9900]/30 shrink-0">Ադմին</span>
+                            </div>
+                            <span class="block text-xs sm:text-sm text-slate-400 group-hover:text-slate-300 transition-colors truncate mt-0.5">@swagturbo</span>
+                        </div>
+                    </div>
+
+                    <div class="w-8 h-8 rounded-full bg-white/5 group-hover:bg-[#ff9900]/20 flex items-center justify-center shrink-0 transition-colors ml-2">
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-[#ff9900] transform group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Ներքևի հատված և կոդը պատճենելու կոճակ -->
+        <footer class="mt-8 pt-5 border-t border-white/10 flex flex-col items-center gap-3 text-center">
+            <button id="copy-code-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#ff9900]/40 text-xs font-medium text-slate-300 hover:text-white transition-all duration-200 active:scale-95 cursor-pointer">
+                <svg class="w-4 h-4 text-[#ff9900]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <span>Պատճենել պատրաստի կոդը</span>
+            </button>
+
+            <p class="text-[11px] text-slate-500">
+                © 2026 PlanHub · Բոլոր իրավունքները պաշտպանված են
+            </p>
+        </footer>
+    </main>
+
+    <!-- Հաստատման ծանուցում (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#ff9900] text-slate-950 text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 transform translate-y-2">
+        Կոդը պատճենվեց։
+    </div>
+
+    <script>
+        (function() {
+            // Թեթև և սահուն ձյան տեղումների ստեղծում
+            const snowContainer = document.getElementById('snow-container');
+            const flakeCount = 42;
+
+            for (let i = 0; i < flakeCount; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+
+                const size = Math.random() * 3.5 + 1.5; // 1.5px - 5px
+                const left = Math.random() * 100; // %
+                const duration = Math.random() * 8 + 7; // 7s - 15s
+                const delay = Math.random() * 10; // 0s - 10s
+                const drift = (Math.random() - 0.5) * 60; // -30px to +30px
+                const opacity = (Math.random() * 0.5 + 0.25).toFixed(2);
+
+                flake.style.width = size + 'px';
+                flake.style.height = size + 'px';
+                flake.style.left = left + '%';
+                flake.style.animationDuration = duration + 's';
+                flake.style.animationDelay = '-' + delay + 's';
+                flake.style.setProperty('--snow-drift', drift + 'px');
+                flake.style.setProperty('--snow-opacity', opacity);
+
+                snowContainer.appendChild(flake);
+            }
+
+            // Կոդի պատճենում (GitHub Pages, Netlify, Vercel տեղադրման համար)
+            const copyBtn = document.getElementById('copy-code-btn');
+            const toast = document.getElementById('toast');
+            let toastTimer = null;
+
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2600);
+            }
+
+            copyBtn.addEventListener('click', () => {
+                try {
+                    const htmlCode = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const textarea = document.createElement('textarea');
+                    textarea.value = htmlCode;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    textarea.setSelectionRange(0, htmlCode.length);
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    showToast('Կոդը պատճենվեց։');
+                } catch (err) {
+                    console.error('Պատճենման սխալ:', err);
+                    showToast('Չհաջողվեց պատճենել');
+                }
+            });
+        })();
+    </script>
+
+</body></html>
